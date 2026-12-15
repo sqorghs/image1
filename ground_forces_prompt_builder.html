@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ground Forces Prompt Builder</title><style>body{margin:0;background:#101914;padding:18px;max-width:1440px;margin:auto}</style></head><body><div id="gfp-app" data-app-block-stream-enter="">
+  <style id="gfp-style">
+    #gfp-app{font-family:system-ui,'Malgun Gothic',sans-serif;background:#101914;color:#e7ece7;border-radius:14px;overflow:hidden;min-width:0;line-height:1.5}
+    #gfp-app *{box-sizing:border-box}
+    #gfp-app button,#gfp-app input,#gfp-app select,#gfp-app textarea{font:inherit}
+    #gfp-app header{padding:26px 24px 22px;background:linear-gradient(125deg,#263c29,#14201a);border-bottom:1px solid #435342}
+    #gfp-app h1{font-size:25px;line-height:1.25;margin:7px 0}
+    #gfp-app .sub{color:#9eb39c;font-size:12px;letter-spacing:1.4px;font-weight:600}
+    #gfp-app p{margin:6px 0;color:#a8b8aa;font-size:13px}
+    #gfp-app .stats{display:flex;gap:22px;margin-top:18px;flex-wrap:wrap}
+    #gfp-app .stat{display:flex;flex-direction:column;color:#9eb39c;font-size:11px}
+    #gfp-app .stat strong{font-size:23px;color:#d8ecb4;font-weight:650}
+    #gfp-app .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 18px;border-bottom:1px solid #344338}
+    #gfp-app button{padding:8px 13px;border:1px solid #435344;background:#233027;color:#e0e8db;border-radius:7px;cursor:pointer;font-size:12px;transition:background .15s}
+    #gfp-app button:hover{background:#3b503d}
+    #gfp-app button:focus-visible,#gfp-app input:focus-visible,#gfp-app select:focus-visible,#gfp-app textarea:focus-visible{outline:2px solid #b4d18a;outline-offset:2px}
+    #gfp-app button.primary{background:#b5d48c;color:#152016;border-color:#b5d48c;font-weight:700}
+    #gfp-app button.active{background:#d0e4b4;color:#1e2c1d;border-color:#d0e4b4}
+    #gfp-app .space{flex:1}
+    #gfp-app .layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:15px;padding:18px}
+    #gfp-app .groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #gfp-app .group{background:#1a261e;border:1px solid #38473a;border-radius:9px;padding:13px;min-width:0}
+    #gfp-app .group-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:7px}
+    #gfp-app .group-title{font-size:13px;font-weight:700}
+    #gfp-app .num{color:#96bb7a;font-size:11px;margin-right:5px}
+    #gfp-app .group-desc{font-size:11px;color:#a0b1a0;margin-bottom:10px}
+    #gfp-app .count{font-size:10px;color:#a7c98c;white-space:nowrap}
+    #gfp-app input,#gfp-app select,#gfp-app textarea{width:100%;border:1px solid #415342;border-radius:6px;background:#111b15;color:#e2e9df;padding:9px;font-size:12px;min-width:0}
+    #gfp-app select{margin:6px 0;cursor:pointer}
+    #gfp-app .chips{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;margin-bottom:6px}
+    #gfp-app .chip{font-size:11px;padding:4px 7px;background:#34482d;border-color:#526950;color:#d9ebbe;text-align:left}
+    #gfp-app .custom-row{display:flex;gap:5px}
+    #gfp-app .custom-row button{padding:5px 8px}
+    #gfp-app .panel{background:#1a261e;border:1px solid #415342;border-radius:10px;padding:15px;position:sticky;top:10px}
+    #gfp-app h2{font-size:17px;margin:0 0 6px}
+    #gfp-app .languages{display:flex;gap:5px;margin:12px 0}
+    #gfp-app .languages button{flex:1;padding:7px 3px}
+    #gfp-app .progress{height:5px;border-radius:9px;background:#344438;margin:10px 0;overflow:hidden}
+    #gfp-app .progress div{height:100%;background:#b5d48c;transition:width .2s}
+    #gfp-app #result{height:335px;resize:vertical;line-height:1.7;font-size:12px}
+    #gfp-app #additional{min-height:65px;resize:vertical;margin-top:5px}
+    #gfp-app .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+    #gfp-app .wide{grid-column:1/-1}
+    #gfp-app .notice{color:#aebda9;font-size:11px;margin-top:9px;line-height:1.6}
+    #gfp-app #status{color:#b8d59a;font-size:11px;min-height:18px;margin-top:7px}
+    #gfp-app footer{padding:13px 18px;border-top:1px solid #344338;font-size:11px;color:#95a897}
+    @media(max-width:760px){#gfp-app .layout{grid-template-columns:1fr}#gfp-app .panel{position:static}#gfp-app header{padding:22px 18px}}
+    @media(max-width:440px){#gfp-app .groups{grid-template-columns:1fr}#gfp-app .layout{padding:10px}}
+  </style>
+  <header data-app-block-stream-enter="">
+    <div class="sub">GROUND FORCES / IMAGE PROMPT ENGINEERING</div>
+    <h1>지상군 무기 체계<br>프롬프트 빌더</h1>
+    <p>이미지 생성 조건을 선택하고 GPT용 프롬프트를 설계하세요.</p>
+    <div class="stats" data-app-block-stream-enter="">
+      <div class="stat"><strong>08</strong>프롬프트 구조</div>
+      <div class="stat" data-app-block-stream-enter=""><strong>160</strong>한·영 키워드</div>
+      <div class="stat" data-app-block-stream-enter=""><strong id="totalSelected">0</strong>선택된 키워드</div>
+    </div>
+  </header>
+  <div class="toolbar" data-app-block-stream-enter="">
+    <button id="preset1">K2 전차</button>
+    <button id="preset2" data-app-block-stream-enter="">K9 자주포</button>
+    <button id="preset3" data-app-block-stream-enter="">미래형 무인전차</button>
+    <span class="space" data-app-block-stream-enter=""></span>
+    <button id="random" data-app-block-stream-enter="">랜덤 조합</button>
+    <button id="reset" data-app-block-stream-enter="">초기화</button>
+  </div>
+  <div class="layout" data-app-block-stream-enter="">
+    <div class="groups" id="groups"></div>
+    <section class="panel" data-app-block-stream-enter="">
+      <h2>생성된 프롬프트</h2>
+      <p id="completion">0 / 8개 구조 선택</p>
+      <div class="progress" data-app-block-stream-enter=""><div id="progressFill" style="width:0%"></div></div>
+      <div class="languages" data-app-block-stream-enter="">
+        <button data-lang="ko" class="active">한글</button>
+        <button data-lang="en">English</button>
+        <button data-lang="both" data-app-block-stream-enter="">한·영 병기</button>
+      </div>
+      <textarea id="result" aria-label="생성된 프롬프트" readonly="" data-app-block-stream-enter=""></textarea>
+      <div style="font-size:12px;font-weight:600;margin-top:12px" data-app-block-stream-enter="">추가 요청사항</div>
+      <textarea id="additional" placeholder="예: 차량 전체가 화면에 들어오도록 구성" data-app-block-stream-enter=""></textarea>
+      <div class="actions" data-app-block-stream-enter="">
+        <button id="copy" class="primary wide">프롬프트 복사</button>
+        <button id="saveTxt" data-app-block-stream-enter="">TXT 저장</button>
+        <button id="saveMd" data-app-block-stream-enter="">MD 저장</button>
+        <button id="saveHtml" class="wide" data-app-block-stream-enter="">빌더 HTML 다운로드</button>
+        <button id="copyHtml" class="wide" data-app-block-stream-enter="">HTML 소스 복사</button>
+      </div>
+      <div id="status" role="status" aria-live="polite" data-app-block-stream-enter=""></div>
+      <div class="notice" data-app-block-stream-enter="">생성된 프롬프트를 GPT 이미지 생성에 붙여 넣으세요. 4K·8K 키워드는 실제 출력 해상도를 보장하지 않습니다.</div>
+    </section>
+  </div>
+  <footer data-app-block-stream-enter="">원본 데이터: ground_forces_prompt_keywords.md · 8 categories × 20 keywords</footer>
+</div><script id="gfp-script">
+(function(){
+const root=document.getElementById('gfp-app');
+const originalMarkup=root.outerHTML;
+const scriptSource=document.getElementById('gfp-script')?.textContent||'';
+const $=s=>root.querySelector(s);
+const data=[
+["Subject","주제","무엇을 표현할 것인가",`주력전차|Main Battle Tank
+자주포|Self-Propelled Howitzer
+보병전투장갑차|Infantry Fighting Vehicle
+병력수송장갑차|Armored Personnel Carrier
+차륜형 장갑차|Wheeled Armored Vehicle
+다연장로켓발사체계|Multiple Launch Rocket System
+지대공 미사일 체계|Surface-to-Air Missile System
+대전차 미사일 체계|Anti-Tank Missile System
+무인 지상 차량|Unmanned Ground Vehicle
+군용 정찰 드론|Military Reconnaissance Drone
+장갑 구난 차량|Armored Recovery Vehicle
+교량 전차|Armored Bridge Layer
+전투공병 차량|Combat Engineering Vehicle
+군용 전술 차량|Military Tactical Vehicle
+지상 감시 레이더|Ground Surveillance Radar
+이동식 지휘통제 차량|Mobile Command and Control Vehicle
+자주대공포|Self-Propelled Anti-Aircraft Gun
+군수지원 차량|Military Logistics Vehicle
+미래형 무인전차|Futuristic Unmanned Tank
+군용 사족보행 로봇|Military Quadruped Robot`],
+["Detail","세부 묘사","어떤 특징을 표현할 것인가",`복합장갑|Composite Armor
+반응장갑|Reactive Armor
+디지털 위장 도색|Digital Camouflage
+사막 위장 도색|Desert Camouflage
+동계 위장 도색|Winter Camouflage
+무한궤도|Caterpillar Tracks
+대형 포탑|Large Turret
+긴 주포|Long Main Gun
+각진 장갑 구조|Angular Armor Design
+정밀한 금속 질감|Detailed Metallic Texture
+전자광학 센서|Electro-Optical Sensors
+통신 안테나|Communication Antennas
+열영상 장비|Thermal Imaging Equipment
+모듈형 장갑|Modular Armor
+미래형 센서 모듈|Futuristic Sensor Modules
+무광 금속 표면|Matte Metallic Surface
+긁히고 마모된 외장|Scratched and Weathered Exterior
+진흙이 묻은 차체|Mud-Covered Hull
+정교한 기계 부품|Intricate Mechanical Components
+미래형 LED 조명|Futuristic LED Lighting`],
+["Action","동작","어떤 상황을 연출할 것인가",`고속 기동|High-Speed Maneuvering
+산악지형 이동|Mountain Terrain Traversal
+사막 횡단|Desert Traversal
+하천 도하|River Crossing
+진흙길 주행|Muddy Terrain Driving
+설원 기동|Snowfield Maneuvering
+야간 이동|Night Movement
+대열 이동|Convoy Movement
+훈련장 대기|Standby at Training Ground
+주포 발사 장면|Main Gun Firing Scene
+자주포 사격 장면|Artillery Firing Scene
+정찰 활동|Reconnaissance Activity
+장비 정비|Equipment Maintenance
+장비 수송|Equipment Transportation
+군사 퍼레이드|Military Parade
+장애물 통과|Obstacle Traversal
+경사로 등판|Steep Slope Climbing
+무인 차량 주행|Unmanned Vehicle Driving
+드론 이륙|Drone Takeoff
+성능 시연|Performance Demonstration`],
+["Environment","환경","어디에서 표현할 것인가",`한국의 산악지형|Korean Mountainous Terrain
+광활한 사막|Vast Desert Landscape
+눈 덮인 설원|Snow-Covered Battlefield
+울창한 숲|Dense Forest
+도심 환경|Urban Environment
+비포장도로|Unpaved Road
+군사 훈련장|Military Training Ground
+군용 격납고|Military Hangar
+미래형 군사기지|Futuristic Military Base
+방산 전시회|Defense Industry Exhibition
+첨단 무기 생산공장|Advanced Weapons Factory
+안개 낀 평원|Foggy Plains
+해안 지역|Coastal Terrain
+바위가 많은 황무지|Rocky Wasteland
+폐허가 된 도시|Ruined Cityscape
+폭우가 내리는 야외|Heavy Rain Environment
+모래폭풍이 부는 사막|Desert Sandstorm
+넓은 초원|Expansive Grassland
+첨단 연구개발 시설|Advanced R&D Facility
+검은색 스튜디오 배경|Black Studio Background`],
+["Composition","구도","어떤 각도에서 표현할 것인가",`정면 구도|Front View
+완전한 측면 구도|Full Side Profile
+후면 구도|Rear View
+45도 사선 구도|Three-Quarter View
+로우앵글|Low-Angle Shot
+하이앵글|High-Angle Shot
+항공 촬영|Aerial View
+수직 탑뷰|Top-Down View
+광각 촬영|Wide-Angle Shot
+초광각 촬영|Ultra-Wide-Angle Shot
+클로즈업|Close-Up Shot
+초근접 촬영|Extreme Close-Up
+파노라마 구도|Panoramic Composition
+중앙 집중형 구도|Centered Composition
+대칭형 구도|Symmetrical Composition
+비대칭 구도|Asymmetrical Composition
+3분할 구도|Rule of Thirds
+원근감 강조|Dramatic Perspective
+아이소메트릭 구도|Isometric View
+전경·중경·후경 구도|Layered Composition`],
+["Lighting","조명","어떤 빛과 분위기를 표현할 것인가",`자연광|Natural Lighting
+황금빛 석양|Golden Hour Lighting
+새벽 조명|Dawn Lighting
+달빛|Moonlight
+역광|Backlighting
+측면 조명|Side Lighting
+정면 조명|Front Lighting
+극적인 명암|Dramatic Lighting
+부드러운 확산광|Soft Diffused Lighting
+강렬한 직사광|Harsh Direct Lighting
+시네마틱 조명|Cinematic Lighting
+스튜디오 조명|Studio Lighting
+네온 블루 조명|Neon Blue Lighting
+적색 비상 조명|Red Emergency Lighting
+폭발에 의한 조명|Explosion Lighting
+입체적인 빛줄기|Volumetric Lighting
+실루엣 조명|Silhouette Lighting
+윤곽선 조명|Rim Lighting
+차가운 청색 조명|Cool Blue Lighting
+따뜻한 주황색 조명|Warm Orange Lighting`],
+["Style","스타일","어떤 표현 방식으로 제작할 것인가",`포토리얼리즘|Photorealism
+극사실주의|Hyperrealism
+시네마틱 영화 스타일|Cinematic Film Style
+3D 렌더링|3D Rendering
+방산기업 홍보 사진|Defense Corporate Photography
+군사 다큐멘터리|Military Documentary Style
+미래형 SF 스타일|Futuristic Sci-Fi Style
+사이버펑크|Cyberpunk
+콘셉트 아트|Concept Art
+기술 일러스트레이션|Technical Illustration
+블루프린트|Blueprint Style
+인포그래픽|Infographic Style
+디지털 트윈 시각화|Digital Twin Visualization
+홀로그램 시각화|Holographic Visualization
+아이소메트릭 일러스트|Isometric Illustration
+로우폴리 3D|Low-Poly 3D
+밀리터리 게임 그래픽|Military Game Graphics
+프리미엄 제품 광고|Premium Product Advertising
+미니멀리즘|Minimalism
+흑백 다큐멘터리|Black-and-White Documentary`],
+["Constraint","제약조건","어떤 품질과 조건을 적용할 것인가",`16:9 가로 화면|16:9 Aspect Ratio
+9:16 세로 화면|9:16 Aspect Ratio
+1:1 정사각형 화면|1:1 Aspect Ratio
+21:9 울트라 와이드|21:9 Ultrawide
+4K 수준의 디테일|4K-Level Detail
+8K 수준의 디테일|8K-Level Detail
+초고해상도 표현|Ultra-High-Resolution Appearance
+선명한 초점|Sharp Focus
+사실적인 비율|Realistic Proportions
+형태 왜곡 금지|No Geometric Distortion
+불필요한 문자 제외|No Unnecessary Text
+워터마크 제외|No Watermark
+불필요한 로고 제외|No Unnecessary Logos
+중복 객체 제외|No Duplicate Objects
+객체 잘림 방지|No Cropped Objects
+일관된 색상 팔레트|Consistent Color Palette
+자연스러운 그림자|Natural Shadows
+과도한 채도 방지|No Oversaturation
+사실적인 물리적 구조|Physically Plausible Structure
+프레젠테이션용 여백 확보|Negative Space for Presentation`]
+].map(([en,ko,desc,items])=>({en,ko,desc,items:items.split('\n').map(v=>v.split('|'))}));
+let chosen=data.map(()=>[]),language='ko';
+const nodes=[];
+function make(tag,cls,txt){
+ const e=document.createElement(tag);if(cls)e.className=cls;
+ if(txt!==undefined)e.textContent=txt;return e;
+}
+function word(pair){return language==='en'?pair[1]:language==='both'&&pair[0]!==pair[1]?`${pair[0]} (${pair[1]})`:pair[0];}
+function add(i,pair){
+ if(!chosen[i].some(x=>x[0]===pair[0])){
+  if(i===0)chosen[i]=[];
+  if(i===7&&/Aspect Ratio|Ultrawide/.test(pair[1]))chosen[i]=chosen[i].filter(x=>!/Aspect Ratio|Ultrawide/.test(x[1]));
+  chosen[i].push(pair);
+ }
+ render();
+}
+data.forEach((g,i)=>{
+ const card=make('section','group');
+ const head=make('div','group-head');
+ const title=make('div','group-title');
+ title.append(make('span','num',String(i+1).padStart(2,'0')),document.createTextNode(g.ko+' · '+g.en));
+ const count=make('span','count','0개');
+ head.append(title,count);
+ const desc=make('div','group-desc',g.desc);
+ const search=make('input');
+ search.placeholder='한글·영문 키워드 검색';
+ search.setAttribute('aria-label',g.ko+' 검색');
+ const select=make('select');
+ select.setAttribute('aria-label',g.ko+' 키워드 추가');
+ function filter(){
+  const q=search.value.toLowerCase().trim();
+  select.replaceChildren();
+  const first=make('option','','키워드 선택 (20개)');first.value='';
+  select.append(first);
+  g.items.forEach((pair,j)=>{
+   if(!pair.join(' ').toLowerCase().includes(q))return;
+   const option=make('option','',pair[0]+' · '+pair[1]);
+   option.value=j;select.append(option);
+  });
+ }
+ filter(); search.oninput=filter;
+ select.onchange=()=>{if(select.value!==''){add(i,g.items[Number(select.value)]);select.value='';}};
+ const chips=make('div','chips');
+ const customRow=make('div','custom-row');
+ const custom=make('input');custom.placeholder='직접 입력';custom.setAttribute('aria-label',g.ko+' 직접 입력');
+ const plus=make('button','','+');
+ function onAdd(){const v=custom.value.trim();if(v){add(i,[v,v]);custom.value='';}}
+ plus.onclick=onAdd;custom.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onAdd();}};
+ customRow.append(custom,plus);
+ card.append(head,desc,search,select,chips,customRow);
+ $('#groups').append(card);nodes.push({chips,count});
+});
+function render(){
+ let complete=0,total=0;
+ data.forEach((g,i)=>{
+  const {chips,count}=nodes[i];
+  count.textContent=chosen[i].length+'개';
+  total+=chosen[i].length;if(chosen[i].length)complete++;
+  chips.replaceChildren();
+  chosen[i].forEach((pair,j)=>{
+   const b=make('button','chip',word(pair)+' ×');
+   b.title='선택 해제';b.onclick=()=>{chosen[i].splice(j,1);render();};
+   chips.append(b);
+  });
+ });
+ $('#totalSelected').textContent=total;
+ $('#completion').textContent=complete+' / 8개 구조 선택';
+ $('#progressFill').style.width=(complete/8*100)+'%';
+ const intro=language==='en'?'Generate an image of a ground forces weapon system using the following conditions.':'다음 조건에 맞는 지상군 무기 체계 이미지를 생성하라.';
+ let lines=data.flatMap((g,i)=>{
+  if(!chosen[i].length)return [];
+  const label=language==='en'?g.en:language==='both'?g.en+' ('+g.ko+')':g.ko;
+  return [label+': '+chosen[i].map(word).join(', ')];
+ });
+ const extra=$('#additional').value.trim();
+ if(extra)lines.push((language==='en'?'Additional instructions: ':'추가 요청사항: ')+extra);
+ $('#result').value=[intro,...lines].join('\n\n');
+}
+function preset(which){
+ const config=[
+  [[0,9],[0],[0],[1,4],[1],[0],[0,4,9,10,11]],
+  [[6,2],[8],[17],[3],[0],[4],[0,6,10,11]],
+  [[14,15,19],[8],[8],[18],[12],[6],[0,7,9,11]]
+ ][which];
+ const names=[['K2 흑표 전차','K2 Black Panther Tank'],['K9 자주포','K9 Self-Propelled Howitzer'],data[0].items[18]];
+ chosen=[[names[which]],...config.map((a,i)=>a.map(j=>data[i+1].items[j]))];
+ $('#additional').value='';render();
+}
+$('#preset1').onclick=()=>preset(0);
+$('#preset2').onclick=()=>preset(1);
+$('#preset3').onclick=()=>preset(2);
+$('#reset').onclick=()=>{chosen=data.map(()=>[]);$('#additional').value='';render();};
+$('#random').onclick=()=>{
+ chosen=data.map(g=>[g.items[Math.floor(Math.random()*g.items.length)]]);
+ render();
+};
+root.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+ language=b.dataset.lang;
+ root.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('active',x===b));render();
+});
+$('#additional').oninput=render;
+function notify(t){$('#status').textContent=t;}
+async function copy(text){
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);}
+  else{
+   const t=make('textarea');t.value=text;root.append(t);t.select();
+   const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy');
+  }
+  notify('클립보드에 복사되었습니다.');
+ }catch(e){notify('복사가 차단되었습니다. 결과 텍스트를 선택하여 직접 복사하세요.');}
+}
+function download(name,text,type){
+ try{
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=make('a');a.href=url;a.download=name;root.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);notify('다운로드를 요청했습니다.');
+ }catch(e){notify('이 환경에서 파일 다운로드가 제한되어 있습니다.');}
+}
+function standalone(){
+ return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ground Forces Prompt Builder</title><style>body{margin:0;background:#101914;padding:18px;max-width:1440px;margin:auto}</style></head><body>'+originalMarkup+'<scr'+'ipt id="gfp-script">'+scriptSource+'</scr'+'ipt></body></html>';
+}
+$('#copy').onclick=()=>copy($('#result').value);
+$('#saveTxt').onclick=()=>download('ground_forces_prompt.txt',$('#result').value,'text/plain;charset=utf-8');
+$('#saveMd').onclick=()=>download('ground_forces_prompt.md','# 지상군 무기 체계 이미지 생성 프롬프트\n\n'+$('#result').value,'text/markdown;charset=utf-8');
+$('#saveHtml').onclick=()=>scriptSource?download('ground_forces_prompt_builder.html',standalone(),'text/html;charset=utf-8'):notify('이 환경에서 HTML 소스 추출이 제한됩니다.');
+$('#copyHtml').onclick=()=>scriptSource?copy(standalone()):notify('이 환경에서 HTML 소스 추출이 제한됩니다.');
+preset(0);
+})();
+</script></body></html>
